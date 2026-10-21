@@ -28,7 +28,7 @@ class OpeningRangeBreakout:
         self.orb_low = None
         self.range_locked = False
         self.trades_taken_today = 0
-        self.max_trades_per_day = 2
+        self.max_trades_per_day = 1
 
     def reset_if_new_day(self, now_dt):
         today_str = now_dt.strftime("%Y-%m-%d")

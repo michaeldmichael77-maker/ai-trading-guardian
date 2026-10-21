@@ -673,7 +673,7 @@ def bot_loop():
                         log(f"Trading day ended: {reason}")
                     else:
                         import concurrent.futures
-                        scan_list = ["/NQ", "/ES", "/GC", "/CL"] if broker.mode == "topstep" else config.SYMBOLS
+                        scan_list = ["/NQ"] if broker.mode == "topstep" else config.SYMBOLS
                         with concurrent.futures.ThreadPoolExecutor(max_workers=len(scan_list)) as executor:
                             executor.map(process_symbol, scan_list)
 
@@ -780,6 +780,16 @@ def _auto_start_trading_day():
         return False
     if broker.mode == "topstep":
         seed_futures_buffers()
+        daily_governor.limits.max_profit = 300.0
+        daily_governor.limits.max_loss = 60.0
+        daily_governor.limits.per_trade_stop_loss = 30.0
+        config.MAX_DAILY_PROFIT = 300.0
+        config.MAX_DAILY_LOSS = 60.0
+        config.PER_TRADE_STOP_LOSS = 30.0
+        config.TAKE_PROFIT_R = 4.0
+        config.TRAIL_ACTIVATE_R = 1.5
+        config.TRAIL_GIVEBACK = 0.25
+        orb_engine.trades_taken_today = 0
     prices = bot_state["last_prices"]
     equity = get_current_equity(prices)
     portfolio.peak_equity = equity
@@ -1324,12 +1334,15 @@ async def broker_switch(mode: str):
         drawdown_recovery.risk_multiplier = 1.0
         drawdown_recovery.confidence_bonus = 0.0
         if mode == "topstep":
-            daily_governor.limits.max_profit = 600.0
-            daily_governor.limits.max_loss = 250.0
-            daily_governor.limits.per_trade_stop_loss = 35.0
-            config.MAX_DAILY_PROFIT = 600.0
-            config.MAX_DAILY_LOSS = 250.0
-            config.PER_TRADE_STOP_LOSS = 35.0
+            daily_governor.limits.max_profit = 300.0
+            daily_governor.limits.max_loss = 60.0
+            daily_governor.limits.per_trade_stop_loss = 30.0
+            config.MAX_DAILY_PROFIT = 300.0
+            config.MAX_DAILY_LOSS = 60.0
+            config.PER_TRADE_STOP_LOSS = 30.0
+            config.TAKE_PROFIT_R = 4.0
+            config.TRAIL_ACTIVATE_R = 1.5
+            config.TRAIL_GIVEBACK = 0.25
             seed_futures_buffers()
     return {"status": "ok" if ok else "error",
             "info": info, "broker": broker.status()}
